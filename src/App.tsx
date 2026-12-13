@@ -105,7 +105,7 @@ function Header() {
   return <header ref={header}>
     <div className="wrap bar">
       <a className="mark" href="#home" aria-label="Asif, home" onClick={() => setOpen(false)}>
-        <img src="./favicon.svg" alt="" width="64" height="64" />
+        <img src="./favicon.svg?v=2" alt="" width="64" height="64" />
       </a>
       <div className="utilities">
         <button className="circle lens" aria-label={night?'Switch to day':'Switch to night'} title={night?'Day mode':'Night mode'} onClick={()=>setNight(!night)}>{night?<Sun/>:<Moon/>}</button>
