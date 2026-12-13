@@ -40,7 +40,7 @@ header{position:fixed;inset:0 0 auto;z-index:20}
 .raised .bar{height:76px}
 .raised:before{content:'';position:absolute;inset:0;background:var(--nav);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
 .mark{position:relative}
-.mark svg{width:3.25rem;height:auto;transform:skewX(-8deg)}
+.mark img{width:3.25rem;height:3.25rem;transform:skewX(-8deg)}
 nav{position:absolute!important;left:50%;transform:translateX(-50%);padding:5px;gap:.15rem}
 nav a{position:relative;line-height:1.3;padding:.8rem 1.2rem;font-size:.895rem;letter-spacing:-.015em;font-weight:535;border-radius:99px}
 nav a[aria-current],.switch button[aria-pressed=true]{background:#ffffffba;color:#10233d;box-shadow:inset 0 1px 2px white,0 2px 6px #0c234421}
@@ -234,7 +234,7 @@ footer{color:white;padding:1.65rem 0;font-size:.9rem;border-top:1px solid #fffff
  .bar{width:92%}
  .circle,.cv{height:44px}
  .circle{width:44px}
- .mark svg{width:41px}
+ .mark img{width:41px;height:41px}
  .cv a{padding:0 .8rem;font-size:.85rem}
  .cv a:last-child{padding:0 .82rem}
  .cv a:first-child svg{display:none}

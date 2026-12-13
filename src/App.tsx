@@ -105,7 +105,7 @@ function Header() {
   return <header ref={header}>
     <div className="wrap bar">
       <a className="mark" href="#home" aria-label="Asif, home" onClick={() => setOpen(false)}>
-        <svg viewBox="0 0 57 37" fill="currentColor" aria-hidden="true"><path d="M0 34 18 3h8l8 31h-8L20 12 9 34zm14 0 4-7h5l2 7zM30 3h8l2.6 11H47l-2.6-11h8l5 31h-7l-2.2-13h-6l3 13h-8z"/></svg>
+        <img src="./favicon.svg" alt="" width="64" height="64" />
       </a>
       <div className="utilities">
         <button className="circle lens" aria-label={night?'Switch to day':'Switch to night'} title={night?'Day mode':'Night mode'} onClick={()=>setNight(!night)}>{night?<Sun/>:<Moon/>}</button>
