@@ -22,7 +22,7 @@ npm run preview
 
 - Update biography, community roles, education, project links and social profiles in `src/App.tsx`.
 - Edit layout, colors and typography in `src/styles.css`.
-- Replace `public/assets/MD_Asif_Hossain_CV.pdf` to update both CV links. The supplied PDF predates the new AWS group role.
+- Replace `public/assets/MD_Asif_Hossain_CV.pdf` to update both CV links.
 - The site retains the old hash links, including `#/activities` and `#/skills`.
 - The standalone preview is a snapshot. Changes made to the project appear in the dev server and in subsequent production builds.
 
