@@ -1,131 +1,43 @@
-# MD. Asif Hossain — Portfolio
+# Md. Asif Hossain
 
-[![Live Website](https://img.shields.io/badge/Website-dm--asif.github.io-9d3a52?style=for-the-badge)](https://dm-asif.github.io/)
-[![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
-[![GitHub Pages](https://img.shields.io/badge/Deployed-GitHub%20Pages-181717?style=for-the-badge&logo=github)](https://pages.github.com/)
+A React and TypeScript portfolio for GitHub Pages. Vite builds the production site into `dist/`. The repository also contains the original CV, project logos, glass navigation and original day and night landscapes. Fonts and images load locally.
 
-The personal portfolio of **MD. Asif Hossain**, a Software Engineering student at Green University of Bangladesh.
+## Run on a Mac
 
-**Live site:** https://dm-asif.github.io/
+Use Node.js 22.12 or newer and npm. In Terminal, open the extracted project directory and run
 
-## Overview
-
-This portfolio presents Asif's background, technical skills, projects, education, activities, and contact information in a responsive, dark maroon interface with liquid-glass visual effects.
-
-## Features
-
-- Responsive single-page portfolio
-- Animated hero and page transitions
-- Skills, projects, education, and activity sections
-- Liquid-glass navigation with a frosted-glass fallback
-- Direct CV viewing and download
-- Email and social profile links
-- EmailJS-powered contact form
-- GitHub Pages deployment through GitHub Actions
-
-## Built With
-
-- React 19
-- TypeScript
-- Vite 8
-- Tailwind CSS 4
-- Framer Motion
-- Lucide React
-- EmailJS
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 20 or later
-- npm
-
-### Installation
-
-```bash
-git clone https://github.com/dm-asif/dm-asif.github.io.git
-cd dm-asif.github.io
+```sh
 npm ci
 npm run dev
 ```
 
-The development server will usually be available at `http://localhost:5173`.
+Open the local URL printed by Vite. To type-check and preview the production bundle, run
 
-### Production Build
-
-```bash
+```sh
 npm run build
 npm run preview
 ```
 
-The production files are generated in `dist/`.
+## Edit
 
-## Contact Form
+- Update biography, community roles, education, project links and social profiles in `src/App.tsx`.
+- Edit layout, colors and typography in `src/styles.css`.
+- Replace `public/assets/MD_Asif_Hossain_CV.pdf` to update both CV links. The supplied PDF predates the new AWS group role.
+- The site retains the old hash links, including `#/activities` and `#/skills`.
+- The standalone preview is a snapshot. Changes made to the project appear in the dev server and in subsequent production builds.
 
-The contact form uses EmailJS. Create a service and template in EmailJS, then copy `.env.example` to `.env.local` and set:
+## Contact
 
-```env
-VITE_EMAILJS_SERVICE_ID=your_service_id
-VITE_EMAILJS_TEMPLATE_ID=your_template_id
-VITE_EMAILJS_PUBLIC_KEY=your_public_key
-```
-
-Configure the EmailJS template to accept:
-
-- `from_name`
-- `from_email`
-- `subject`
-- `message`
-
-Set the recipient address to `dmasif.me@gmail.com`.
-
-> Use an EmailJS public key only. Never place a private API key or secret in a `VITE_` environment variable.
-
-## CV
-
-The CV is served from:
-
-```text
-public/assets/MD_Asif_Hossain_CV.pdf
-```
-
-## Project Assets
-
-Project logos are stored in `public/assets/projects/`.
-
-- HerCare: [dm-asif/HerCare](https://github.com/dm-asif/HerCare)
-- Student OS: [dm-asif/Student-OS](https://github.com/dm-asif/Student-OS)
-
-The liquid-glass implementation includes its MIT license at `public/LIQUID_GLASS_LICENSE.txt`.
+Email links and the copy button work independently of EmailJS. The form uses the existing public EmailJS settings in the included .env.local file. Local previews may be subject to the EmailJS origin allowlist. Without those settings it opens an email draft with the form contents. A failed request leaves the form filled. The template accepts `from_name`, `from_email`, `subject`, `message` and `to_email`. Fix the recipient to dmasif.me@gmail.com in the service. Keep private API keys out of the browser bundle.
 
 ## Deployment
 
-Deployment is handled by `.github/workflows/deploy.yml`.
+The included GitHub Pages workflow builds from the repository root on push to main or manual dispatch. To use it, keep the hidden .github folder and select GitHub Actions as the Pages source. Use repository secrets matching the three variable names to send through EmailJS from a GitHub Pages build. For another static host, deploy the contents of dist. The source archive itself does not change the online site.
 
-Every push to `main`:
+## Artwork and controls
 
-1. Installs dependencies with `npm ci`
-2. Builds the Vite application
-3. Uploads `dist/` as a Pages artifact
-4. Deploys the artifact to GitHub Pages
+Use the moon or sun button to switch themes. The project screens contain illustrative data. The four landscape images are in public/assets. To regenerate them optionally run python landscape.py with NumPy, SciPy and Pillow installed. This is independent of the normal build.
 
-The workflow can also be started manually from the repository's **Actions** tab.
+## Credits
 
-## Project Structure
-
-```text
-public/
-  assets/          CV and project images
-src/
-  App.tsx          Portfolio content and page sections
-  main.tsx         React entry point
-  styles.css       Application styles
-.github/
-  workflows/       GitHub Pages deployment workflow
-```
-
-## Repository
-
-- [GitHub Repository](https://github.com/dm-asif/dm-asif.github.io)
-- [Live Portfolio](https://dm-asif.github.io/)
+The original Liquid Glass script and MIT license are in public. Manrope and Inter use the SIL Open Font License. Font Awesome Free brand icons use CC BY 4.0. Lucide icons use the ISC license. Corresponding license files are in notices.

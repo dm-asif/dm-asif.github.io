@@ -1,143 +1,346 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, BookOpen, ChevronRight, Code2, Download, ExternalLink, GraduationCap, Mail, MapPin, Menu, Sparkles, X } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Check, Copy, Download, FileText, Globe2, Mail, Menu, Mouse, X, Moon, Sun, FolderOpen, GraduationCap, Bell, CalendarDays, Heart, Send, HeartHandshake, CodeXml, CheckCircle2, Pill } from 'lucide-react'
+import { faGithub, faLinkedinIn, faFacebookF, faAws, type IconDefinition } from '@fortawesome/free-brands-svg-icons'
 
-type Page = 'home' | 'about' | 'skills' | 'projects' | 'education' | 'activities' | 'contact';
-const pageMeta: Record<Page, { label: string; eyebrow: string; title: string }> = {
-  home: { label: 'Home', eyebrow: 'Portfolio / 2026', title: 'Building a thoughtful foundation in software.' },
-  about: { label: 'About', eyebrow: 'A little context', title: 'Curious by nature. Intentional by practice.' },
-  skills: { label: 'Skills', eyebrow: 'My toolkit', title: 'A growing set of engineering fundamentals.' },
-  projects: { label: 'Projects', eyebrow: 'Selected work', title: 'Small ideas, made tangible.' },
-  education: { label: 'Education', eyebrow: 'The journey so far', title: 'Learning with purpose and consistency.' },
-  activities: { label: 'Activities', eyebrow: 'Outside the classroom', title: 'Showing up for the community around me.' },
-  contact: { label: 'Contact', eyebrow: 'Let’s connect', title: 'Open to thoughtful conversations.' },
-};
-const navItems: { key: Page; label: string }[] = [
-  { key: 'home', label: 'Home' }, { key: 'about', label: 'About' }, { key: 'skills', label: 'Skills' },
-  { key: 'projects', label: 'Projects' }, { key: 'education', label: 'Education' }, { key: 'activities', label: 'Activities' }, { key: 'contact', label: 'Contact' },
-];
-const MotionSection = ({ children, className = '' }: { children: ReactNode; className?: string }) => (
-  <motion.section initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }} className={className}>{children}</motion.section>
-);
+const email = 'dmasif.me@gmail.com'
+const cv = './assets/MD_Asif_Hossain_CV.pdf'
+const aws = 'https://www.facebook.com/people/AWS-Student-Builder-Group-GREEN-University/61595972318427/'
+const pages = ['Home', 'Projects', 'About', 'Community', 'Contact']
+const profiles: [string, string, IconDefinition][] = [
+  ['GitHub', 'https://github.com/dm-asif', faGithub],
+  ['LinkedIn', 'https://www.linkedin.com/in/dmasif143/', faLinkedinIn],
+  ['Facebook', 'https://facebook.com/dmasif.me', faFacebookF],
+]
+const external = { target: '_blank', rel: 'noopener noreferrer' }
 
-function trackGlassPointer(event: ReactPointerEvent<HTMLElement>) {
-  if (event.pointerType === 'touch') return;
-  const element = event.currentTarget;
-  const rect = element.getBoundingClientRect();
-  const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-  const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-  element.style.setProperty('--glass-x', `${x * 100}%`);
-  element.style.setProperty('--glass-y', `${y * 100}%`);
-  element.dataset.glassActive = 'true';
+function Brand({ icon }: { icon: IconDefinition }) {
+  const [width, height, , , path] = icon.icon
+  return <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} fill="currentColor"><path d={String(path)} /></svg>
 }
 
-function resetGlassPointer(event: ReactPointerEvent<HTMLElement>) {
-  event.currentTarget.dataset.glassActive = 'false';
+function Socials() {
+  return <div className="socials lens">
+    {profiles.map(([name, href, icon]) => <a key={name} href={href} {...external} aria-label={name} title={name}><Brand icon={icon}/></a>)}
+    <a href={'mailto:' + email} aria-label="Email Asif" title="Email"><Mail /></a>
+  </div>
 }
 
-function App() {
-  const [page, setPage] = useState<Page>(() => { const hash = window.location.hash.slice(2) as Page; return pageMeta[hash] ? hash : 'home'; });
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [welcomeOpen, setWelcomeOpen] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
-  const activeNavRef = useRef<HTMLSpanElement>(null);
+function Header() {
+  const [night, setNight] = useState(() => document.documentElement.classList.contains('night'))
   useEffect(() => {
-    const header = headerRef.current;
-    if (!header || !window.liquidGlass) return;
-    const glass = window.liquidGlass(header, { scale: -48, chroma: 2, border: 0.13, mapBlur: 9, blur: 5, saturate: 1.25, fallbackBlur: 15 });
-    return () => glass.destroy();
-  }, []);
+    document.documentElement.classList.toggle('night', night)
+    try { localStorage.setItem('asif-mode', night ? 'night' : 'day') } catch { /* private browser */ }
+  }, [night])
+  const [active, setActive] = useState('Home')
+  const [open, setOpen] = useState(false)
+  const header = useRef<HTMLElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const nav = useRef<HTMLElement>(null)
   useEffect(() => {
-    const indicator = activeNavRef.current;
-    if (!indicator || !window.liquidGlass) return;
-    const glass = window.liquidGlass(indicator, { scale: -30, chroma: 1, border: .2, mapBlur: 6, blur: 6, saturate: 1.45, radius: 13, fallbackBlur: 12 });
-    return () => glass.destroy();
-  }, [page]);
-  useEffect(() => {
-    if (!sessionStorage.getItem('portfolio-welcomed')) setWelcomeOpen(true);
-    const onHashChange = () => { const next = window.location.hash.slice(2) as Page; setPage(pageMeta[next] ? next : 'home'); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'instant' }); };
-    window.addEventListener('hashchange', onHashChange); return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
-  const navigate = (next: Page) => { window.location.hash = `/${next}`; };
-  return <div className="site-shell">
-    <div className="grain" aria-hidden="true" />
-    <header className="site-header" ref={headerRef} onPointerMove={trackGlassPointer} onPointerLeave={resetGlassPointer}>
-      <button className="wordmark" onClick={() => navigate('home')} aria-label="Go to home"><span className="wordmark-mark">A</span><span>MD. ASIF HOSSAIN</span></button>
-      <nav className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
-        {navItems.map((item) => <button key={item.key} className={page === item.key ? 'active' : ''} onClick={() => navigate(item.key)} aria-current={page === item.key ? 'page' : undefined}><span className="nav-label">{item.label}</span>{page === item.key && <motion.span ref={activeNavRef} layoutId="liquid-nav-active-pill" className="nav-liquid-indicator" transition={{ type: 'spring', stiffness: 340, damping: 30 }} />}</button>)}
+    const lenses = Array.from(document.querySelectorAll<HTMLElement>('.lens')).map(el =>
+      window.liquidGlass?.(el, { scale: el.matches('.socials') ? -64 : -30, chroma: 2, border:.15, mapBlur:6, blur:4, fallbackBlur:12 }))
+    const highlight = (event: PointerEvent) => {
+      if (!(event.target instanceof Element)) return
+      const el = event.target.closest<HTMLElement>('.lens, .preview, .primary')
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      el.style.setProperty('--x', (event.clientX - rect.left) + 'px')
+      el.style.setProperty('--y', (event.clientY - rect.top) + 'px')
+    }
+    document.addEventListener('pointermove',highlight,{passive:true})
+    const reveal = new IntersectionObserver(items => items.forEach(item => {
+      if (item.isIntersecting) {
+        item.target.classList.add('seen')
+        reveal.unobserve(item.target)
+      }
+    }),{rootMargin:'80px'})
+    document.querySelectorAll('.block').forEach(el=>reveal.observe(el))
+    const sections = pages.map(name => document.getElementById(name.toLowerCase())!)
+    const update = () => {
+      const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 3
+      let index = 0
+      sections.forEach((section, i) => {
+        if (section.getBoundingClientRect().top <= innerHeight * .34) index = i
+      })
+      setActive(bottom ? 'Contact' : pages[index])
+      header.current?.classList.toggle('raised', scrollY > 30)
+    }
+    const followLegacyLink = () => {
+      const key = location.hash.replace(/^#\/?/, '')
+      if (!key) return
+      const dest = key === 'activities' ? 'community' : key
+      document.getElementById(dest)?.scrollIntoView({ behavior: 'instant' })
+      setOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && toggle.current?.getAttribute('aria-expanded') === 'true') {
+        setOpen(false)
+        toggle.current.focus()
+      }
+    }
+    const onOutside = (event: Event) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const legacyChange = () => { if (location.hash.startsWith('#/')) followLegacyLink() }
+    followLegacyLink()
+    update()
+    window.addEventListener('hashchange', legacyChange)
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onOutside)
+    document.addEventListener('focusin', onOutside)
+    return () => {
+      lenses.forEach(lens=>lens?.destroy())
+      document.removeEventListener('pointermove',highlight)
+      reveal.disconnect()
+      window.removeEventListener('hashchange', legacyChange)
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onOutside)
+      document.removeEventListener('focusin', onOutside)
+    }
+  }, [])
+  return <header ref={header}>
+    <div className="wrap bar">
+      <a className="mark" href="#home" aria-label="Asif, home" onClick={() => setOpen(false)}>
+        <svg viewBox="0 0 57 37" fill="currentColor" aria-hidden="true"><path d="M0 34 18 3h8l8 31h-8L20 12 9 34zm14 0 4-7h5l2 7zM30 3h8l2.6 11H47l-2.6-11h8l5 31h-7l-2.2-13h-6l3 13h-8z"/></svg>
+      </a>
+      <div className="utilities">
+        <button className="circle lens" aria-label={night?'Switch to day':'Switch to night'} title={night?'Day mode':'Night mode'} onClick={()=>setNight(!night)}>{night?<Sun/>:<Moon/>}</button>
+        <div className="cv lens"><a href={cv} {...external}><FileText/>View CV</a><a download="MD_Asif_Hossain_CV.pdf" aria-label="Download CV" title="Download CV" href={cv}><Download/></a></div>
+        <button className="circle toggle lens" ref={toggle} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
+      </div>
+      <nav id="navigation" ref={nav} className={'lens '+(open?'open':'')} aria-label="Main">
+        {pages.map(page => <a key={page} href={'#' + page.toLowerCase()} onClick={() => setOpen(false)} aria-current={page === active ? 'location' : undefined}>{page}</a>)}
       </nav>
-      <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
-    </header>
-    <main><AnimatePresence mode="wait"><motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-      {page === 'home' && <Home navigate={navigate} />} {page === 'about' && <About navigate={navigate} />} {page === 'skills' && <Skills />} {page === 'projects' && <Projects />} {page === 'education' && <Education />} {page === 'activities' && <Activities />} {page === 'contact' && <Contact />}
-    </motion.div></AnimatePresence></main>
-    <footer className="site-footer"><span>© {new Date().getFullYear()} MD. ASIF HOSSAIN</span><span></span></footer>
-    <AnimatePresence>{welcomeOpen && <WelcomeModal onClose={() => { sessionStorage.setItem('portfolio-welcomed', '1'); setWelcomeOpen(false); }} onExplore={() => { sessionStorage.setItem('portfolio-welcomed', '1'); setWelcomeOpen(false); navigate('about'); }} />}</AnimatePresence>
-  </div>;
-}
-function PageIntro({ page, children }: { page: Page; children?: ReactNode }) { return <div className="page-intro"><p className="eyebrow">{pageMeta[page].eyebrow}</p><h1>{pageMeta[page].title}</h1>{children}</div>; }
-function Home({ navigate }: { navigate: (page: Page) => void }) {
-  return <div className="home-page"><section className="hero"><div className="hero-copy">
-    <motion.p className="eyebrow" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .2 }}>Software Engineering / Student</motion.p>
-    <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .3, duration: .8 }}>MD. ASIF<br /><em>HOSSAIN</em></motion.h1>
-    <motion.p className="hero-lede" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .65 }}>Learning to turn clear thinking into useful software — one considered step at a time.</motion.p>
-    <motion.div className="button-row" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .8 }}><button className="button button-primary" onClick={() => navigate('projects')}>Explore my work <ArrowUpRight size={16} /></button><button className="button button-ghost" onClick={() => navigate('about')}>About me <ChevronRight size={16} /></button></motion.div>
-    <motion.div className="hero-socials" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }} aria-label="Social and contact links">
-      <a className="icon-link" href="mailto:dmasif.me@gmail.com" aria-label="Email Asif"><Mail size={17} /></a><a className="icon-link" href="https://github.com/dm-asif" target="_blank" rel="noreferrer" aria-label="GitHub"><Code2 size={17} /></a><a className="icon-link" href="https://www.linkedin.com/in/dmasif143/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><span className="social-letter">in</span></a><a className="icon-link" href="https://facebook.com/dmasif.me" target="_blank" rel="noreferrer" aria-label="Facebook"><span className="social-letter">f</span></a>
-      <span className="hero-social-label">Connect</span>
-    </motion.div>
-  </div><div className="hero-art"><div className="hero-cv"><a className="button button-primary" href="/assets/MD_Asif_Hossain_CV.pdf" target="_blank" rel="noreferrer">View CV <ExternalLink size={15} /></a><a className="button button-ghost" href="/assets/MD_Asif_Hossain_CV.pdf" download>Download CV <Download size={15} /></a></div><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit-core"><span>01</span><span>curiosity</span></div><div className="hero-note">Based in Dhaka<br /><span>Bangladesh</span></div></div></section>
-  <MotionSection className="home-strip"><span className="strip-label">Currently</span><span className="strip-line" /><span>Studying Software Engineering at Green University of Bangladesh</span></MotionSection></div>;
-}
-function About({ navigate }: { navigate: (page: Page) => void }) {
-  return <div className="page"><PageIntro page="about"><p className="intro-copy">I’m a Software Engineering student who enjoys understanding how things work — then building them a little better.</p></PageIntro>
-    <MotionSection className="about-grid"><div className="section-index">01 <span>Profile</span></div><div className="about-body"><p>My interest in technology started with a simple curiosity: how can a set of instructions become something people use every day? At Green University of Bangladesh, I’m developing the fundamentals to answer that question with care — from programming and object-oriented thinking to databases and software design.</p><p>I’m still early in the journey, and I value that. Every project is an opportunity to ask better questions, practice the details, and become a more reliable engineer.</p><div className="about-signoff">MD. ASIF HOSSAIN <span>— Software Engineering Student</span></div></div></MotionSection>
-    <MotionSection className="ambition-card"><Sparkles size={20} /><div><p className="eyebrow">Looking ahead</p><h2>Building for the long term.</h2><p>My ambition is to grow into a strong software engineer at a leading global technology company, then use that experience to establish and grow my own software or IT company.</p><button className="text-link" onClick={() => navigate('contact')}>Start a conversation <ArrowUpRight size={15} /></button></div></MotionSection></div>;
-}
-function Skills() {
-  const skills = [['01', 'C Programming', 'Problem solving & fundamentals'], ['02', 'C++ Programming', 'Problem solving & fundamentals'],['03', 'Java', 'Object-oriented foundations'], ['04', 'Object-Oriented Programming', 'Thinking in systems'], ['05', 'MySQL', 'Working with structured data'], ['06', 'Basic MS Office', 'Everyday productivity']];
-  return <div className="page"><PageIntro page="skills"><p className="intro-copy">The fundamentals I’m investing in now — with room to keep growing.</p></PageIntro><MotionSection className="skills-list">{skills.map(([number, name, detail]) => <div className="skill-row" key={name}><span className="skill-number">{number}</span><h2>{name}</h2><span className="skill-detail">{detail}</span></div>)}</MotionSection></div>;
-}
-function Projects() {
-  const projects = [
-    { number: '01', title: 'HerCare', desc: 'A women’s health tracking Android application designed around a more considered, private experience.', tags: ['Android'], accent: 'rose', href: 'https://github.com/dm-asif/HerCare', logo: '/assets/projects/hercare-logo.jpg' },
-    { number: '02', title: 'Student OS', desc: 'A university life and academic organization application concept for bringing everyday student tasks into one place.', tags: ['Android'], accent: 'sand', href: 'https://github.com/dm-asif/Student-OS', logo: '/assets/projects/student-os-logo.jpg' },
-  ];
-  return <div className="page"><PageIntro page="projects"><p className="intro-copy">Two project directions shaped by real student needs.</p></PageIntro><div className="project-grid">{projects.map((project) => <MotionSection className={`project-card ${project.accent}`} key={project.title}><a className="project-card-link" href={project.href} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} GitHub repository`}><div className="project-visual project-visual-logo"><span className="project-number">{project.number}</span><div className="project-logo-frame"><img src={project.logo} alt={`${project.title} app logo`} loading="lazy" /></div><span className="project-logo-caption">Official app logo</span></div><div className="project-info"><div className="project-meta"><span>Selected project</span>{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div><h2>{project.title}</h2><p>{project.desc}</p><span className="project-status">View GitHub repository <ArrowUpRight size={15} /></span></div></a></MotionSection>)}</div></div>;
-}
-function Education() {
-  return <div className="page"><PageIntro page="education"><p className="intro-copy">A record of steady progress, inside and outside the classroom.</p></PageIntro><div className="education-layout"><MotionSection className="education-main"><div className="timeline-item current"><span className="timeline-dot" /><p className="eyebrow">2024 — Present</p><h2>Green University of Bangladesh</h2><p>Department of Software Engineering<br />Current academic level: 2nd Year</p><strong>CGPA <b>3.71</b><small>/ 4.00</small></strong></div><div className="timeline-item"><span className="timeline-dot" /><p className="eyebrow">2024</p><h2>HSC</h2><p>Civil Aviation School and College</p><strong>GPA <b>4.75</b><small>/ 5.00</small></strong></div><div className="timeline-item"><span className="timeline-dot" /><p className="eyebrow">2022</p><h2>SSC</h2><p>Gulshan Model High School and College</p><strong>GPA <b>4.78</b><small>/ 5.00</small></strong></div></MotionSection><MotionSection className="achievement-panel"><GraduationCap size={24} /><p className="eyebrow">Academic achievements</p><div className="achievement"><span>02</span><h3>2nd Position</h3><p>2nd Semester</p></div><div className="achievement"><span>03</span><h3>3rd Position</h3><p>3rd Semester</p></div></MotionSection></div></div>;
-}
-function Activities() {
-  const items = [ ['GUB Competitive Programming Community', 'Executive Member'], ['Leo Club of Green University', 'General Member'], ['Amar Somoy Amar Desh (ASAD)', 'Official Volunteer']];
-  return <div className="page"><PageIntro page="activities"><p className="intro-copy">The people and communities that make the learning richer.</p></PageIntro><MotionSection className="activity-list">{items.map(([name, role], index) => <div className="activity-row" key={name}><span className="activity-count">0{index + 1}</span><div><h2>{name}</h2><p>{role}</p></div></div>)}</MotionSection><MotionSection className="quote-block"><BookOpen size={22} /><p>“Good communities make ambitious work feel possible.”</p></MotionSection></div>;
-}
-function Contact() {
-  return <div className="page"><PageIntro page="contact"><p className="intro-copy">Whether it’s a project, an opportunity, or simply a good exchange of ideas.</p></PageIntro><div className="contact-grid contact-grid-single"><ContactForm /></div><div className="location-line"><MapPin size={16} /> Dhaka, Bangladesh <span>•</span> Available for meaningful connections</div></div>;
+    </div>
+  </header>
 }
 
-function ContactForm() {
-  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
-  const [error, setError] = useState('');
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setError('');
-    const form = event.currentTarget;
-    if (!form.reportValidity()) return;
-    const data = new FormData(form);
-    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-    if (!serviceId || !templateId || !publicKey) { setError('The message service is not configured yet. Please email dmasif.me@gmail.com directly.'); setStatus('error'); return; }
-    setStatus('sending');
+const localTime = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit' })
+function DhakaTime() {
+  const [time, setTime] = useState(localTime.format())
+  useEffect(() => {
+    const id = window.setInterval(() => setTime(localTime.format()), 10000)
+    return () => window.clearInterval(id)
+  }, [])
+  return <div className="location"><Globe2/> Dhaka, Bangladesh <span/> {time}</div>
+}
+
+
+function Hero(){
+  return <section id="home">
+    <div className="scene" aria-hidden="true"><div className="daySky"/><div className="nightSky"/><div className="shimmer"/></div>
+    <div className="intro">
+      <div className="role"><GraduationCap/> Software Engineering Student</div>
+      <h1>Md. Asif Hossain</h1>
+      <p>I study at Green University of Bangladesh and build Android apps. I like learning new things by trying them out in my own projects.</p>
+      <div className="actions">
+        <a className="button primary" href="#projects"><FolderOpen/>View projects</a>
+        <a className="button lens" href="#contact"><Mail/>Get in touch</a>
+      </div>
+    </div>
+    <div className="base wrap"><DhakaTime/><Socials/><a className="explore" href="#projects"><Mouse/> Scroll to explore</a></div>
+  </section>
+}
+
+const work = [
+  {name:'Student OS',repo:'Student-OS',icon:'student-os',tabs:['Classes','Tasks'],description:'I built Student OS to answer two questions I kept asking between classes. Where do I go next, and what’s due today? The timetable and assignments work offline, and a widget puts the next class on my home screen.'},
+  {name:'HerCare',repo:'HerCare',icon:'hercare',tabs:['Daily log','Reminders'],description:'HerCare is a cycle tracker with a daily symptom log and medicine reminders. I made it available in Bangla and English. Records stay on the phone, and users can lock the app with their fingerprint.'}
+]
+const samples = [
+  [['Data Structures','9:00 AM · Room 303'],['Database Systems','11:30 AM · Lab 2'],['Statistics','2:00 PM · Room 405']],
+  [['SQL assignment','Due today'],['Lab report','Due tomorrow'],['Group presentation','Friday']],
+  [['Mood','Feeling good'],['Sleep','8 hours'],['Notes','Morning walk']],
+  [['Morning reminder','8:00 AM'],['Daily check-in','5:00 PM'],['Evening reminder','9:00 PM']]
+]
+function Project({index}:{index:number}){
+  const [tab,setTab]=useState(0)
+  const item=work[index]
+  const key=index*2+tab
+  const Icon=[CalendarDays,CheckCircle2,Heart,Pill][key]
+  return <article>
+    <div className={'preview '+item.icon}>
+      <div className="phone">
+        <div className="speaker"/>
+        <div className="appTitle"><img src={'./assets/projects/'+item.icon+'-logo.jpg'} alt="" width="32" height="32" loading="lazy"/>{item.name}<Bell/></div>
+        <section key={key} aria-live="polite">
+          <div className="today">{['Today’s classes','Upcoming tasks','How are you today?','My reminders'][key]}</div>
+          {samples[key].map(([main,sub])=><div className="sample" key={main}><Icon/><div>{main}<small>{sub}</small></div></div>)}
+        </section>
+      </div>
+      <div className="switch lens" role="group" aria-label={item.name+' sample screens'}>
+        {item.tabs.map((name,i)=><button key={name} aria-pressed={i===tab} onClick={()=>setTab(i)}>{name}</button>)}
+      </div>
+    </div>
+    <div className="projectTitle"><h3>{item.name}</h3><a className="repo" href={'https://github.com/dm-asif/'+item.repo} {...external} aria-label={'View '+item.name+' on GitHub'}><Brand icon={faGithub}/>GitHub</a></div>
+    <p>{item.description}</p>
+    <div className="tech">{['Kotlin','Jetpack Compose','Room'].map(t=><span key={t}>{t}</span>)}</div>
+  </article>
+}
+
+function Projects(){
+  return <section id="projects" className="wrap block">
+    <h2>Selected projects</h2>
+    <p className="note">Switch between sample screens to explore each Android app.</p>
+    <div className="pair"><Project index={0}/><Project index={1}/></div>
+  </section>
+}
+
+const schools = [
+  ['Green University of Bangladesh', 'B.Sc. in Software Engineering', '2025 – Present', 'CGPA 3.71 / 4.00'],
+  ['Civil Aviation School and College', 'HSC, Science', '2024', 'GPA 4.75 / 5.00'],
+  ['Gulshan Model High School and College', 'SSC, Science', '2022', 'GPA 4.78 / 5.00'],
+]
+const communities = [
+  {
+    name: 'AWS Student Builder Group GREEN University',
+    role: 'Joint Community Engagement Lead',
+    href: aws,
+    icon: <Brand icon={faAws}/>,
+    tone: 'amber',
+  },
+  {
+    name: 'GUB Competitive Programming Community',
+    role: 'Executive Member',
+    href: 'https://www.facebook.com/gubcpc',
+    icon: <CodeXml aria-hidden="true"/>,
+    tone: 'blue',
+  },
+  {
+    name: 'Amar Somoy, Amar Desh',
+    role: 'Volunteer',
+    href: 'https://www.facebook.com/amarsomoyamardesh',
+    icon: <HeartHandshake aria-hidden="true"/>,
+    tone: 'teal',
+  },
+]
+
+function Profile(){
+  return <>
+    <section id="about" className="wrap block">
+      <h2>About me</h2>
+      <div className="pair">
+        <div className="story">
+          <p>I’m Asif, originally from Mymensingh and now based in Dhaka. I’m pursuing a degree in Software Engineering at Green University of Bangladesh.</p>
+          <p>I’m especially interested in mobile apps. I like figuring out what people need to see first when they open an app and how to keep it useful when they’re offline.</p>
+          <p>Outside of class, I enjoy travelling, meeting people and volunteering in my community.</p>
+          <div id="skills"><h3><CodeXml/> Skills</h3>
+            <div className="tech">{['C','C++','Java','Kotlin','MySQL','Jetpack Compose','Data structures','Object-oriented programming'].map(t=><span key={t}>{t}</span>)}</div>
+          </div>
+        </div>
+        <div id="education">
+          <h3><GraduationCap/>Education</h3>
+          {schools.map(([name,degree,date,score],i)=><div className="entry" key={name}>
+            <small>{date} · {score}</small><h4>{name}</h4><p>{degree}</p>
+            {i===0 && <p>2nd place in semester 2 · 3rd place in semester 3</p>}
+          </div>)}
+        </div>
+      </div>
+    </section>
+    <section id="community" className="wrap block">
+      <h2>Community</h2>
+      <div className="communities">
+        {communities.map(({ name, role, href, icon, tone }) => (
+          <a key={href} href={href} {...external} className={`community-card lens ${tone}`}>
+            <span className="community-icon" aria-hidden="true">{icon}</span>
+            <span className="community-role">{role} at </span>
+            <h3>{name}</h3>
+            <span className="visit"><Brand icon={faFacebookF}/>View on Facebook</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </>
+}
+
+const service = import.meta.env.VITE_EMAILJS_SERVICE_ID
+const template = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
+const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+function MessageForm() {
+  const [state, setState] = useState<'ready' | 'sending' | 'sent' | 'error'>('ready')
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const fields = Object.fromEntries(new FormData(form))
+    if (state === 'sending') return
+    if (!service || !template || !publicKey) {
+      const body = fields.message + '\n\n' + fields.from_name + '\n' + fields.from_email
+      window.location.href = 'mailto:' + email + '?subject=' + encodeURIComponent(String(fields.subject)) + '&body=' + encodeURIComponent(body)
+      return
+    }
+    setState('sending')
     try {
-      const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ service_id: serviceId, template_id: templateId, user_id: publicKey, template_params: { from_name: data.get('name'), from_email: data.get('email'), subject: data.get('subject'), message: data.get('message'), to_email: 'dmasif.me@gmail.com' } }) });
-      if (!response.ok) throw new Error('Message could not be sent. Please try again or email me directly.');
-      form.reset(); setStatus('success');
-    } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.'); setStatus('error'); }
-  };
-  return <MotionSection className="contact-form-card"><p className="eyebrow">Send a message</p><form onSubmit={submit}><label>Name<input name="name" autoComplete="name" required maxLength={100} /></label><label>Email<input name="email" type="email" autoComplete="email" required maxLength={200} /></label><label>Subject<input name="subject" required maxLength={160} /></label><label>Message<textarea name="message" required minLength={10} maxLength={4000} rows={5} /></label><button className="button button-primary" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send message'} <ArrowUpRight size={15} /></button>{status === 'success' && <p className="form-feedback success" role="status">Thanks for reaching out. Your message was sent successfully.</p>}{status === 'error' && <p className="form-feedback error" role="alert">{error}</p>}</form></MotionSection>;
+      const result = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({ service_id: service, template_id: template, user_id: publicKey, template_params: { ...fields, to_email: email } })
+      })
+      if (!result.ok) throw new Error()
+      form.reset()
+      setState('sent')
+    } catch {
+      setState('error')
+    }
+  }
+  return <div className="compose lens">
+    <form onSubmit={submit} onInput={() => state !== 'sending' && setState('ready')}>
+      <label>Name<input required name="from_name" autoComplete="name" maxLength={100}/></label>
+      <label>Email<input required type="email" name="from_email" autoComplete="email" maxLength={200}/></label>
+      <label>Subject<input required name="subject" maxLength={160}/></label>
+      <label>Message<textarea required name="message" rows={5} maxLength={4000}/></label>
+      <button className="button primary" disabled={state === 'sending'}><Send/>{state === 'sending' ? 'Sending…' : service && template && publicKey ? 'Send message' : 'Open email app'}</button>
+      <span role="status">{state === 'sent' ? 'Thanks, your message was sent.' : state === 'error' ? 'Couldn’t send your message. Please email me directly.' : ''}</span>
+    </form>
+  </div>
 }
-function WelcomeModal({ onClose, onExplore }: { onClose: () => void; onExplore: () => void }) {
-  return <motion.div className="welcome-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><motion.section className="welcome-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="welcome-title" initial={{ opacity: 0, y: 18, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10 }} transition={{ duration: .3 }}><button className="welcome-close" onClick={onClose} aria-label="Close welcome message"><X size={18} /></button><span className="welcome-mark">A</span><p className="eyebrow">Welcome to my portfolio</p><h2 id="welcome-title">A thoughtful look at how I’m growing as an engineer.</h2><p>Thanks for stopping by. Explore my projects, experience, and the ideas I’m building toward.</p><button className="button button-primary" onClick={onExplore}>Explore portfolio <ArrowUpRight size={15} /></button></motion.section></motion.div>;
+
+function Contact() {
+  const [feedback, setFeedback] = useState('')
+  useEffect(() => {
+    if (!feedback) return
+    const timer = window.setTimeout(() => setFeedback(''), 3000)
+    return () => window.clearTimeout(timer)
+  }, [feedback])
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(email)
+      setFeedback('Copied')
+    } catch {
+      const address = document.querySelector('.address a')
+      if (address) {
+        const range = document.createRange()
+        range.selectNodeContents(address)
+        window.getSelection()?.removeAllRanges()
+        window.getSelection()?.addRange(range)
+      }
+      setFeedback('Address selected. Choose Copy.')
+    }
+  }
+  return <section id="contact"><div className="scene" aria-hidden="true"><div className="daySky"/><div className="nightSky"/></div>
+    <div className="wrap block split">
+      <div><h2>Get in touch</h2>
+        <p>Have a question about an app, a campus event or an internship opportunity? Email is the easiest way to reach me.</p>
+        <div className="address">
+          <a href={'mailto:' + email}>{email}</a>
+          <button onClick={copy} aria-label="Copy email address" title="Copy email">{feedback === 'Copied' ? <Check/> : <Copy/>}</button>
+          <span role="status">{feedback}</span>
+        </div>
+        <Socials/>
+      </div>
+      <MessageForm/>
+    </div>
+    <footer className="wrap"><span>© {new Date().getFullYear()} Md. Asif Hossain</span><a href="#home">Back to top</a></footer>
+  </section>
 }
-export default App;
+
+export default function App() {
+  return <>
+    <a className="skip" href="#projects">Skip to projects</a>
+    <Header/>
+    <main><Hero/><Projects/><Profile/><Contact/></main>
+  </>
+}
